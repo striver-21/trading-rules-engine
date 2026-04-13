@@ -56,7 +56,7 @@ func (bt *Backtester) Run(rules []*Rule, startDate, endDate time.Time, initialCa
 
 	// Replay historical events
 	eventCount := 0
-	for symbol, events := range bt.priceHistory {
+	for _, events := range bt.priceHistory {
 		for _, event := range events {
 			// Only process events within the date range
 			if event.Timestamp.Before(startDate) || event.Timestamp.After(endDate) {
