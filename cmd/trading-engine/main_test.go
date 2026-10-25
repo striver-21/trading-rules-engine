@@ -154,8 +154,7 @@ func TestServeExposesMetricsAndShutsDown(t *testing.T) {
 	}
 
 	client := &http.Client{Timeout: 2 * time.Second}
-	resp, err := client.Get("http://" + addr + "/healthz")
-	require.NoError(t, err)
+	resp := httpGet(t, client, "http://"+addr+"/healthz")
 	_ = resp.Body.Close()
 	assert.Equal(t, http.StatusOK, resp.StatusCode)
 
@@ -164,8 +163,7 @@ func TestServeExposesMetricsAndShutsDown(t *testing.T) {
 	var body string
 	for !processed.MatchString(body) {
 		require.True(t, time.Now().Before(deadline), "no events processed:\n%s", body)
-		resp, err := client.Get("http://" + addr + "/metrics")
-		require.NoError(t, err)
+		resp := httpGet(t, client, "http://"+addr+"/metrics")
 		raw, err := io.ReadAll(resp.Body)
 		_ = resp.Body.Close()
 		require.NoError(t, err)
@@ -184,4 +182,14 @@ func TestServeExposesMetricsAndShutsDown(t *testing.T) {
 		t.Fatal("serve did not shut down after cancel")
 	}
 	assert.Contains(t, stderr.String(), "engine stopped")
+}
+
+// httpGet performs a GET with a context so the request cannot outlive the test.
+func httpGet(t *testing.T, c *http.Client, url string) *http.Response {
+	t.Helper()
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, url, nil)
+	require.NoError(t, err)
+	resp, err := c.Do(req)
+	require.NoError(t, err)
+	return resp
 }

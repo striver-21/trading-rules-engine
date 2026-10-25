@@ -48,17 +48,21 @@ ENGINE_WORKERS, ENGINE_BUFFER, LOG_LEVEL
 // errUsage marks errors that should print usage and exit 2.
 var errUsage = errors.New("usage")
 
-func main() {
+func main() { os.Exit(realMain()) }
+
+// realMain returns the process exit code so deferred cleanup runs before exit.
+func realMain() int {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	err := run(ctx, os.Args[1:], os.Stdout, os.Stderr)
 	switch {
 	case err == nil:
+		return 0
 	case errors.Is(err, errUsage):
-		os.Exit(2)
+		return 2
 	default:
 		fmt.Fprintln(os.Stderr, "error:", err)
-		os.Exit(1)
+		return 1
 	}
 }
 
@@ -268,7 +272,7 @@ func runServe(ctx context.Context, args []string, stderr io.Writer) error {
 	})
 	// Listen synchronously so a bad address fails fast and the bound address
 	// (useful with ":0") is known before the engine starts.
-	ln, err := net.Listen("tcp", *addr)
+	ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", *addr)
 	if err != nil {
 		return fmt.Errorf("metrics server: %w", err)
 	}
