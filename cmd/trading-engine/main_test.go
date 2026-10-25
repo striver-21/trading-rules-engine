@@ -156,7 +156,7 @@ func TestServeExposesMetricsAndShutsDown(t *testing.T) {
 	client := &http.Client{Timeout: 2 * time.Second}
 	resp, err := client.Get("http://" + addr + "/healthz")
 	require.NoError(t, err)
-	resp.Body.Close()
+	_ = resp.Body.Close()
 	assert.Equal(t, http.StatusOK, resp.StatusCode)
 
 	// Wait until at least one event has been processed, bounded by the deadline.
@@ -167,7 +167,7 @@ func TestServeExposesMetricsAndShutsDown(t *testing.T) {
 		resp, err := client.Get("http://" + addr + "/metrics")
 		require.NoError(t, err)
 		raw, err := io.ReadAll(resp.Body)
-		resp.Body.Close()
+		_ = resp.Body.Close()
 		require.NoError(t, err)
 		body = string(raw)
 		time.Sleep(5 * time.Millisecond)
