@@ -1,36 +1,36 @@
-version: '3.8'
-
 services:
   trading-engine:
     build: .
     container_name: trading-rules-engine
-    ports:
-      - "9090:9090"
+    command:
+      - serve
+      - -rules
+      - examples/rules.json
+      - -data
+      - examples/sample_prices.csv
+      - -interval
+      - 250ms
     environment:
       METRICS_ADDR: ":9090"
-    command: ["-cmd", "help"]
-    networks:
-      - trading-network
+      ENGINE_WORKERS: "4"
+      ENGINE_BUFFER: "1024"
+      LOG_LEVEL: info
+    ports:
+      - "9090:9090"
 
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v3.2.1
     container_name: prometheus
     ports:
       - "9091:9090"
     volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
     command:
-      - '--config.file=/etc/prometheus/prometheus.yml'
-      - '--storage.tsdb.path=/prometheus'
-    networks:
-      - trading-network
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
     depends_on:
       - trading-engine
-
-networks:
-  trading-network:
-    driver: bridge
 
 volumes:
   prometheus_data:

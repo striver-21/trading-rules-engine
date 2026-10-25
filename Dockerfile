@@ -1,25 +1,16 @@
-# Build stage
-FROM golang:1.21-alpine AS builder
+# syntax=docker/dockerfile:1
 
-WORKDIR /app
-
-RUN apk add --no-cache git
-
+FROM golang:1.26-alpine AS builder
+WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
-
 COPY . .
-RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o trading-engine .
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/trading-engine ./cmd/trading-engine
 
-# Final stage
-FROM alpine:latest
-
-RUN apk --no-cache add ca-certificates
-
-WORKDIR /root/
-
-COPY --from=builder /app/trading-engine .
-
+FROM gcr.io/distroless/static-debian12:nonroot
+WORKDIR /app
+COPY --from=builder /out/trading-engine /app/trading-engine
+COPY examples/ /app/examples/
 EXPOSE 9090
-
-CMD ["./trading-engine", "-cmd", "help"]
+ENTRYPOINT ["/app/trading-engine"]
+CMD ["serve", "-rules", "examples/rules.json", "-data", "examples/sample_prices.csv", "-addr", ":9090"]

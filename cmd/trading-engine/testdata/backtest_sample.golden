@@ -1,0 +1,26 @@
+Backtest 2024-01-02 to 2024-03-27: 120 events, 2 symbols, 4 rules
+Initial capital       10000.00
+Final equity           9977.80  (open positions marked at last close: 0)
+Total return            -22.20  (-0.22%)
+Max drawdown            390.00  (3.84% of peak)
+Sharpe (annualized, 252 periods/yr, rf=0) -0.1041
+
+Fills             8
+Round trips       4  (3 winning, 1 losing, win rate 75.00%)
+Ignored signals   47  (buy while long: 15, sell while flat: 32, insufficient cash: 0)
+
+Fills:
+  2024-01-16  buy  ACME       20.00 @     96.27  acme-buy-pullback
+  2024-01-24  sell ACME       20.00 @    101.66  acme-sell-reversion
+  2024-02-15  buy  ACME       20.00 @    101.07  acme-buy-pullback
+  2024-02-27  sell ACME       20.00 @    103.82  acme-sell-reversion
+  2024-03-05  buy  GLOBEX    100.00 @     37.34  globex-buy-dip
+  2024-03-18  sell GLOBEX    100.00 @     33.44  globex-exit
+  2024-03-19  buy  GLOBEX    100.00 @     35.32  globex-buy-dip
+  2024-03-27  sell GLOBEX    100.00 @     37.37  globex-exit
+
+Round trips:
+  ACME    2024-01-16 -> 2024-01-24     20.00 @     96.27 ->    101.66  pnl    +107.80  acme-buy-pullback / acme-sell-reversion
+  ACME    2024-02-15 -> 2024-02-27     20.00 @    101.07 ->    103.82  pnl     +55.00  acme-buy-pullback / acme-sell-reversion
+  GLOBEX  2024-03-05 -> 2024-03-18    100.00 @     37.34 ->     33.44  pnl    -390.00  globex-buy-dip / globex-exit
+  GLOBEX  2024-03-19 -> 2024-03-27    100.00 @     35.32 ->     37.37  pnl    +205.00  globex-buy-dip / globex-exit

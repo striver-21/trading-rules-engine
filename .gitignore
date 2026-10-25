@@ -47,7 +47,7 @@ go.work
 # Build directory
 dist/
 bin/
-trading-engine
+/trading-engine
 
 # Temporary files
 *.tmp

@@ -1,0 +1,51 @@
+{
+  "rules": [
+    {
+      "name": "acme-buy-pullback",
+      "description": "Mean reversion entry: ACME closes 1.5% or more below its 10-day SMA on decent volume",
+      "symbols": ["ACME"],
+      "condition": {
+        "type": "and",
+        "conditions": [
+          {"type": "sma", "period": 10, "op": "<", "offset_pct": -1.5},
+          {"field": "volume", "op": ">", "value": 1000000}
+        ]
+      },
+      "action": {"side": "buy", "quantity": 20}
+    },
+    {
+      "name": "acme-sell-reversion",
+      "description": "Exit when ACME closes 1% or more above its 10-day SMA",
+      "symbols": ["ACME"],
+      "condition": {"type": "sma", "period": 10, "op": ">", "offset_pct": 1.0},
+      "action": {"side": "sell", "quantity": 20}
+    },
+    {
+      "name": "globex-buy-dip",
+      "description": "GLOBEX closes 3% or more below its 20-day SMA",
+      "symbols": ["GLOBEX"],
+      "condition": {"type": "sma", "period": 20, "op": "<", "offset_pct": -3.0},
+      "action": {"side": "buy", "quantity": 100}
+    },
+    {
+      "name": "globex-exit",
+      "description": "Take profit 1% above the 20-day SMA, or hard stop when the close is at or below 34",
+      "symbols": ["GLOBEX"],
+      "condition": {
+        "type": "or",
+        "conditions": [
+          {"type": "sma", "period": 20, "op": ">", "offset_pct": 1.0},
+          {"type": "between", "field": "price", "low": 0, "high": 34}
+        ]
+      },
+      "action": {"side": "sell", "quantity": 100}
+    },
+    {
+      "name": "disabled-example",
+      "description": "Disabled rule kept to show enabled:false and a rule with no symbol filter",
+      "enabled": false,
+      "condition": {"field": "volume", "op": ">=", "value": 1500000},
+      "action": {"side": "buy", "quantity": 1}
+    }
+  ]
+}
